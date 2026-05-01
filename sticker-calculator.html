@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StickerPrice Pro — Custom Sticker Quote Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f0f11;
+    --bg2: #16161a;
+    --bg3: #1e1e24;
+    --card: #1a1a20;
+    --border: #2a2a35;
+    --border2: #35354a;
+    --accent: #f5e642;
+    --accent2: #e8325a;
+    --accent3: #38d9a9;
+    --text: #f0f0f5;
+    --text2: #9090a8;
+    --text3: #6060788;
+    --warn: #f5a442;
+    --warn-bg: rgba(245,164,66,0.1);
+    --success: #38d9a9;
+    --success-bg: rgba(56,217,169,0.1);
+    --danger: #e8325a;
+    --danger-bg: rgba(232,50,90,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .site-header h1 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .site-header h1 .logo-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .main-col {
+    padding: 24px;
+    padding-right: 20px;
+    min-width: 0;
+  }
+  .sidebar-col {
+    border-left: 1px solid var(--border);
+    position: sticky;
+    top: 65px;
+    height: calc(100vh - 65px);
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg2);
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .num {
+    background: var(--accent);
+    color: #000;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  .field-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .field-group.two-col { grid-template-columns: 1fr 1fr; }
+  .field-group.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  .field-group.four-col { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  label .tip {
+    display: inline-block;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 10px;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 4px;
+    cursor: help;
+    text-transform: none;
+    letter-spacing: 0;
+    position: relative;
+  }
+  label .tip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    width: 220px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text);
+    z-index: 200;
+    white-space: normal;
+    pointer-events: none;
+    line-height: 1.5;
+    box-shadow: var(--shadow);
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 9px 12px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="date"]:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,230,66,0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239090a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  /* ===== CHECKBOXES ===== */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+  .check-item:hover { border-color: var(--border2); background: var(--bg3); }
+  .check-item input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .check-item span {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .check-item.checked {
+    border-color: var(--accent);
+    background: rgba(245,230,66,0.06);
+  }
+
+  /* ===== TOGGLES ===== */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .toggle-row:hover { border-color: var(--border2); }
+  .toggle-label { font-size: 13px; }
+  .toggle-sub { font-size: 11px; color: var(--text2); }
+  .toggle {
+    position: relative;
+    width: 36px; height: 20px;
+    background: var(--bg3);
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: var(--text2);
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .toggle.on { background: rgba(245,230,66,0.2); border-color: var(--accent); }
+  .toggle.on::after { transform: translateX(16px); background: var(--accent); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #ffe000; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--bg3);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(232,50,90,0.3);
+  }
+  .btn-danger:hover { background: rgba(232,50,90,0.2); }
+  .btn-success {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid rgba(56,217,169,0.3);
+  }
+  .btn-success:hover { background: rgba(56,217,169,0.2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon { padding: 8px; width: 34px; height: 34px; justify-content: center; }
+
+  /* ===== SECTION DIVIDER ===== */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  /* ===== RESULT SUMMARY SIDEBAR ===== */
+  .result-section-title {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text2);
+    margin-bottom: 10px;
+    margin-top: 16px;
+  }
+  .result-section-title:first-child { margin-top: 0; }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .r-label { font-size: 12px; color: var(--text2); }
+  .result-row .r-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    text-align: right;
+  }
+  .result-row.total .r-label { color: var(--text); font-weight: 600; font-size: 13px; }
+  .result-row.total .r-value { color: var(--accent); font-size: 16px; font-weight: 500; }
+  .result-row.highlight .r-value { color: var(--success); }
+  .result-row.warn .r-value { color: var(--warn); }
+
+  .price-hero {
+    background: linear-gradient(135deg, rgba(245,230,66,0.1), rgba(245,230,66,0.03));
+    border: 1px solid rgba(245,230,66,0.3);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .price-hero .ph-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+  .price-hero .ph-price {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .price-hero .ph-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* ===== WARNINGS ===== */
+  .warnings-container { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .warning-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .warning-item.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,164,66,0.2); }
+  .warning-item.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(232,50,90,0.2); }
+  .warning-item.info { background: rgba(56,217,169,0.08); color: var(--accent3); border: 1px solid rgba(56,217,169,0.2); }
+  .warning-item .wi-icon { font-size: 14px; flex-shrink: 0; margin-top: 0px; }
+
+  /* ===== COST TABLE ===== */
+  .cost-table { width: 100%; border-collapse: collapse; }
+  .cost-table tr { border-bottom: 1px solid var(--border); }
+  .cost-table tr:last-child { border-bottom: none; }
+  .cost-table td {
+    padding: 7px 6px;
+    font-size: 12px;
+    vertical-align: middle;
+  }
+  .cost-table td:last-child {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .cost-table td:first-child { color: var(--text2); }
+  .cost-table .subtotal td { border-top: 2px solid var(--border2); color: var(--text); font-weight: 600; }
+
+  /* ===== TABS ===== */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--accent);
+    border: 1px solid var(--border2);
+    font-weight: 700;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== PRESET PILLS ===== */
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .preset-pill {
+    padding: 5px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .preset-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== YIELD STATS ===== */
+  .yield-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .yield-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    text-align: center;
+  }
+  .yield-stat .ys-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--accent3);
+    display: block;
+  }
+  .yield-stat .ys-label {
+    font-size: 10px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* ===== QUOTE PREVIEW ===== */
+  .quote-preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: var(--text2);
+    min-height: 200px;
+  }
+
+  /* ===== MARGIN/MODE ROW ===== */
+  .mode-toggle-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: rgba(245,230,66,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    body { background: #fff; color: #000; }
+    .site-header, .main-col, .header-actions { display: none !important; }
+    .app-layout { display: block; }
+    .sidebar-col {
+      position: static;
+      height: auto;
+      border: none;
+      background: #fff;
+      padding: 0;
+    }
+    .price-hero { border: 2px solid #000; }
+    .result-row .r-label, .result-row .r-value { color: #000; }
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 900px) {
+    .app-layout { grid-template-columns: 1fr; }
+    .sidebar-col {
+      position: static;
+      height: auto;
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+    .field-group.four-col { grid-template-columns: 1fr 1fr; }
+    .field-group.three-col { grid-template-columns: 1fr 1fr; }
+    .yield-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .field-group, .field-group.two-col, .field-group.three-col, .field-group.four-col {
+      grid-template-columns: 1fr;
+    }
+    .main-col { padding: 16px; }
+    .site-header h1 { font-size: 16px; }
+  }
+
+  /* ===== MISC ===== */
+  .helper-text {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .mono { font-family: var(--font-mono); }
+  .accent { color: var(--accent); }
+  .success { color: var(--success); }
+  .danger-text { color: var(--danger); }
+  .small { font-size: 11px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+  select option { background: var(--bg2); color: var(--text); }
+
+  .flash {
+    animation: flashGreen 0.5s ease;
+  }
+  @keyframes flashGreen {
+    0% { background: rgba(56,217,169,0.3); }
+    100% { background: transparent; }
+  }
+
+  .preset-save-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  #presetNameInput {
+    flex: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <h1><span class="logo-dot"></span> StickerPrice Pro</h1>
+  <div class="header-actions">
+    <button class="btn btn-secondary btn-sm" onclick="showPresetModal()">📁 Presets</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportQuote()">📋 Copy Quote</button>
+    <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print</button>
+    <button class="btn btn-danger btn-sm" onclick="resetAll()">↺ Reset</button>
+  </div>
+</header>
+
+<div class="app-layout">
+
+<!-- MAIN COLUMN -->
+<div class="main-col">
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('details')">Order</button>
+    <button class="tab-btn" onclick="switchTab('materials')">Materials</button>
+    <button class="tab-btn" onclick="switchTab('costs')">Costs</button>
+    <button class="tab-btn" onclick="switchTab('pricing')">Pricing</button>
+    <button class="tab-btn" onclick="switchTab('quote')">Quote</button>
+  </div>
+
+  <!-- ===== TAB: ORDER DETAILS ===== -->
+  <div id="tab-details" class="tab-panel active">
+
+    <!-- PRESETS -->
+    <div class="card">
+      <div class="card-title"><span class="num">★</span> Quick Presets</div>
+      <div class="preset-row" id="presetRow"></div>
+    </div>
+
+    <!-- SECTION 1: ORDER DETAILS -->
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> Order Details</div>
+      <div class="field-group three-col">
+        <div class="field">
+          <label>Customer Name</label>
+          <input type="text" id="customerName" placeholder="Jane Smith" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Project Name</label>
+          <input type="text" id="projectName" placeholder="Summer Promo Stickers" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="orderDate" oninput="calc()">
+        </div>
+      </div>
+      <hr class="section-divider">
+      <div class="field-group four-col">
+        <div class="field">
+          <label>Width (inches)</label>
+          <input type="number" id="stickerWidth" value="3" min="0.25" step="0.25" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Height (inches)</label>
+          <input type="number" id="stickerHeight" value="3" min="0.25" step="0.25" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <input type="number" id="quantity" value="100" min="1" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Design Variations <span class="tip" data-tip="Number of different artwork files. Each variation adds a setup/file prep fee.">?</span></label>
+          <input type="number" id="designVariations" value="1" min="1" step="1" oninput="calc()">
+        </div>
+      </div>
+      <hr class="section-divider">
+      <div class="field-group two-col">
+        <div class="toggle-row" onclick="toggleField('rushOrder')">
+          <div>
+            <div class="toggle-label">⚡ Rush Order</div>
+            <div class="toggle-sub">Adds rush fee % to final price</div>
+          </div>
+          <div class="toggle" id="toggle-rushOrder"></div>
+        </div>
+        <div class="toggle-row" onclick="toggleField('includeShipping')">
+          <div>
+            <div class="toggle-label">📦 Include Shipping/Delivery</div>
+            <div class="toggle-sub">Add flat shipping fee to order</div>
+          </div>
+          <div class="toggle" id="toggle-includeShipping"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CUT TYPE -->
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> Sticker Cut Type</div>
+      <div class="field-group two-col">
+        <div class="field">
+          <label>Cut Style</label>
+          <select id="cutType" onchange="calc()">
+            <option value="rectangle">Standard Rectangle / Square</option>
+            <option value="circle">Circle / Oval</option>
+            <option value="kisscut">Kiss-Cut</option>
+            <option value="diecut">Die-Cut / Contour Cut</option>
+            <option value="sheet">Sticker Sheet</option>
+            <option value="transfer">Transfer Decal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Cut Multiplier <span class="tip" data-tip="Multiplies total cost to account for extra cutting time/tooling. 1.0 = no extra cost.">?</span></label>
+          <input type="number" id="cutMultiplier" value="1.0" step="0.05" min="1" oninput="calc()">
+        </div>
+      </div>
+      <div class="helper-text" id="cutHelperText"></div>
+    </div>
+
+    <!-- SECTION 3: MATERIAL -->
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Material</div>
+      <div class="field-group two-col">
+        <div class="field">
+          <label>Material Type</label>
+          <select id="materialType" onchange="onMaterialChange()">
+            <option value="matte_vinyl">Matte Vinyl</option>
+            <option value="gloss_vinyl">Gloss Vinyl</option>
+            <option value="clear_vinyl">Clear Vinyl</option>
+            <option value="holographic_vinyl">Holographic Vinyl</option>
+            <option value="waterproof_vinyl">Waterproof Vinyl</option>
+            <option value="paper_sticker">Paper Sticker</option>
+            <option value="removable_adhesive">Removable Adhesive Vinyl</option>
+            <option value="outdoor_premium">Outdoor Premium Vinyl</option>
+            <option value="bopp_label">BOPP / Product Label</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Material Multiplier <span class="tip" data-tip="Applied to base material cost. Premium materials cost more. Adjust here to override preset.">?</span></label>
+          <input type="number" id="materialMultiplier" value="1.0" step="0.05" min="0.5" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: FINISH -->
+    <div class="card">
+      <div class="card-title"><span class="num">4</span> Finish Options</div>
+      <div class="checkbox-grid" id="finishGrid"></div>
+    </div>
+
+  </div><!-- end tab-details -->
+
+  <!-- ===== TAB: MATERIALS ===== -->
+  <div id="tab-materials" class="tab-panel">
+
+    <!-- AMAZON PACK CALCULATOR -->
+    <div class="card" style="border-color: rgba(245,230,66,0.25);">
+      <div class="card-title"><span class="num">🛒</span> Amazon / Pack Purchase Calculator</div>
+      <div class="helper-text" style="margin-bottom:14px;">Enter what's on the Amazon listing — the calculator will figure out your cost per sq ft and push it into the fields below automatically.</div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+
+        <!-- Material Pack -->
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:10px;">📦 Material / Vinyl Sheets</div>
+          <div class="field-group two-col" style="gap:8px;">
+            <div class="field">
+              <label># of Sheets in Pack</label>
+              <input type="number" id="packSheetCount" value="50" min="1" step="1" oninput="calcPackCost('mat')">
+            </div>
+            <div class="field">
+              <label>Pack Price ($)</label>
+              <input type="number" id="packPrice" value="18.99" min="0" step="0.01" oninput="calcPackCost('mat')">
+            </div>
+            <div class="field">
+              <label>Sheet Width (in)</label>
+              <input type="number" id="packSheetW" value="8.5" min="1" step="0.25" oninput="calcPackCost('mat')">
+            </div>
+            <div class="field">
+              <label>Sheet Height (in)</label>
+              <input type="number" id="packSheetH" value="11" min="1" step="0.25" oninput="calcPackCost('mat')">
+            </div>
+          </div>
+          <div id="packMatResult" style="margin-top:10px; padding:8px 10px; background:var(--bg3); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); line-height:1.6;"></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px; width:100%;" onclick="applyPackCost('mat')">→ Apply to Material Cost / sq ft</button>
+        </div>
+
+        <!-- Laminate Pack -->
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent3); margin-bottom:10px;">✨ Laminate Sheets</div>
+          <div class="field-group two-col" style="gap:8px;">
+            <div class="field">
+              <label># of Sheets in Pack</label>
+              <input type="number" id="lamPackSheetCount" value="50" min="1" step="1" oninput="calcPackCost('lam')">
+            </div>
+            <div class="field">
+              <label>Pack Price ($)</label>
+              <input type="number" id="lamPackPrice" value="14.99" min="0" step="0.01" oninput="calcPackCost('lam')">
+            </div>
+            <div class="field">
+              <label>Sheet Width (in)</label>
+              <input type="number" id="lamPackSheetW" value="8.5" min="1" step="0.25" oninput="calcPackCost('lam')">
+            </div>
+            <div class="field">
+              <label>Sheet Height (in)</label>
+              <input type="number" id="lamPackSheetH" value="11" min="1" step="0.25" oninput="calcPackCost('lam')">
+            </div>
+          </div>
+          <div id="packLamResult" style="margin-top:10px; padding:8px 10px; background:var(--bg3); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); line-height:1.6;"></div>
+          <button class="btn btn-success btn-sm" style="margin-top:8px; width:100%;" onclick="applyPackCost('lam')">→ Apply to Laminate Cost / sq ft</button>
+        </div>
+
+        <!-- Transfer Tape Pack -->
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--text2); margin-bottom:10px;">🎞️ Transfer Tape</div>
+          <div class="field-group two-col" style="gap:8px;">
+            <div class="field">
+              <label># of Sheets in Pack</label>
+              <input type="number" id="tapePackSheetCount" value="25" min="1" step="1" oninput="calcPackCost('tape')">
+            </div>
+            <div class="field">
+              <label>Pack Price ($)</label>
+              <input type="number" id="tapePackPrice" value="9.99" min="0" step="0.01" oninput="calcPackCost('tape')">
+            </div>
+            <div class="field">
+              <label>Sheet Width (in)</label>
+              <input type="number" id="tapePackSheetW" value="12" min="1" step="0.25" oninput="calcPackCost('tape')">
+            </div>
+            <div class="field">
+              <label>Sheet Height (in)</label>
+              <input type="number" id="tapePackSheetH" value="12" min="1" step="0.25" oninput="calcPackCost('tape')">
+            </div>
+          </div>
+          <div id="packTapeResult" style="margin-top:10px; padding:8px 10px; background:var(--bg3); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); line-height:1.6;"></div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px; width:100%; border-color:var(--border2);" onclick="applyPackCost('tape')">→ Apply to Transfer Tape Cost / sq ft</button>
+        </div>
+
+        <!-- Ink / Cartridge -->
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--warn); margin-bottom:10px;">🖨️ Ink / Cartridge</div>
+          <div class="field-group two-col" style="gap:8px;">
+            <div class="field">
+              <label>Cartridge Price ($)</label>
+              <input type="number" id="inkCartridgePrice" value="35.00" min="0" step="0.01" oninput="calcPackCost('ink')">
+            </div>
+            <div class="field">
+              <label>Yield (sq ft printable)</label>
+              <input type="number" id="inkYieldSqFt" value="100" min="1" step="5" oninput="calcPackCost('ink')">
+            </div>
+          </div>
+          <div class="helper-text" style="margin-top:6px;">Estimate yield from your printer spec sheet, or use 80–150 sq ft for a typical inkjet cartridge set.</div>
+          <div id="packInkResult" style="margin-top:10px; padding:8px 10px; background:var(--bg3); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); line-height:1.6;"></div>
+          <button class="btn btn-sm" style="margin-top:8px; width:100%; background:rgba(245,164,66,0.1); color:var(--warn); border:1px solid rgba(245,164,66,0.3);" onclick="applyPackCost('ink')">→ Apply to Ink Cost / sq ft</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION 5: COST INPUTS -->
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Material & Supply Costs</div>
+      <div class="helper-text" style="margin-bottom:12px;">These are your actual cost inputs per unit of measurement. Adjust to match your supplier pricing.</div>
+      <div class="field-group three-col">
+        <div class="field">
+          <label>Material Cost / sq ft ($)</label>
+          <input type="number" id="materialCostSqFt" value="1.20" step="0.01" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Ink Cost / sq ft ($)</label>
+          <input type="number" id="inkCostSqFt" value="0.35" step="0.01" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Laminate Cost / sq ft ($)</label>
+          <input type="number" id="laminateCostSqFt" value="0.40" step="0.01" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Transfer Tape Cost / sq ft ($)</label>
+          <input type="number" id="transferTapeCostSqFt" value="0.20" step="0.01" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Machine Wear / sq ft ($)</label>
+          <input type="number" id="machineWearSqFt" value="0.10" step="0.01" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Elec/Misc / order ($)</label>
+          <input type="number" id="electricityPerOrder" value="1.50" step="0.25" min="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">5b</span> Packaging Costs</div>
+      <div class="field-group two-col">
+        <div class="field">
+          <label>Packaging / order ($)</label>
+          <input type="number" id="packagingPerOrder" value="0.75" step="0.05" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Packaging / sticker ($)</label>
+          <input type="number" id="packagingPerSticker" value="0.01" step="0.005" min="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: SHEET YIELD -->
+    <div class="card">
+      <div class="card-title"><span class="num">6</span> Sheet / Roll Yield Calculation</div>
+      <div class="helper-text" style="margin-bottom:12px;">Configure your printable media size to calculate how many stickers fit per sheet and total sheets needed.</div>
+      <div class="field-group four-col">
+        <div class="field">
+          <label>Sheet Width (in)</label>
+          <input type="number" id="sheetWidth" value="13" step="0.5" min="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Sheet Height (in)</label>
+          <input type="number" id="sheetHeight" value="19" step="0.5" min="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Gap Between (in)</label>
+          <input type="number" id="stickerGap" value="0.125" step="0.0625" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Waste % <span class="tip" data-tip="Edge waste, failed prints, test cuts. 10–20% is typical.">?</span></label>
+          <input type="number" id="wastePercent" value="15" step="1" min="0" max="50" oninput="calc()">
+        </div>
+      </div>
+      <div class="yield-stats" id="yieldStats">
+        <div class="yield-stat"><span class="ys-val" id="ys-perRow">—</span><span class="ys-label">Per Row</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-perCol">—</span><span class="ys-label">Per Column</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-perSheet">—</span><span class="ys-label">Per Sheet</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-sheetsNeeded">—</span><span class="ys-label">Sheets Needed</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-sqFt">—</span><span class="ys-label">Sq Ft (raw)</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-sqFtWaste">—</span><span class="ys-label">Sq Ft (w/ waste)</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-sqIn">—</span><span class="ys-label">Sq In / sticker</span></div>
+        <div class="yield-stat"><span class="ys-val" id="ys-utilization">—</span><span class="ys-label">Sheet Util %</span></div>
+      </div>
+    </div>
+  </div><!-- end tab-materials -->
+
+  <!-- ===== TAB: COSTS ===== -->
+  <div id="tab-costs" class="tab-panel">
+    <!-- LABOR & SETUP -->
+    <div class="card">
+      <div class="card-title"><span class="num">7a</span> Labor & Setup</div>
+      <div class="field-group three-col">
+        <div class="field">
+          <label>Labor Rate / hr ($)</label>
+          <input type="number" id="laborRateHr" value="25" step="0.50" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Setup Minutes</label>
+          <input type="number" id="setupMinutes" value="15" step="1" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Print/Cut Min / sheet</label>
+          <input type="number" id="printMinPerSheet" value="3" step="0.5" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Weeding/Finish Min / sticker</label>
+          <input type="number" id="weedMinPerSticker" value="0.5" step="0.1" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Admin Min / order</label>
+          <input type="number" id="adminMinPerOrder" value="10" step="1" min="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- FEES -->
+    <div class="card">
+      <div class="card-title"><span class="num">7b</span> Setup & Fixed Fees</div>
+      <div class="field-group three-col">
+        <div class="field">
+          <label>Design/Artwork Setup ($)</label>
+          <input type="number" id="artworkSetupFee" value="15" step="1" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>File Prep Fee ($)</label>
+          <input type="number" id="filePrepFee" value="5" step="1" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Minimum Order Fee ($)</label>
+          <input type="number" id="minimumOrderFee" value="20" step="1" min="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- COST BREAKDOWN TABLE -->
+    <div class="card">
+      <div class="card-title"><span class="num">7c</span> Live Cost Breakdown</div>
+      <table class="cost-table" id="costTable">
+        <tbody></tbody>
+      </table>
+    </div>
+  </div><!-- end tab-costs -->
+
+  <!-- ===== TAB: PRICING ===== -->
+  <div id="tab-pricing" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="num">8</span> Pricing Mode</div>
+      <div class="mode-toggle-row">
+        <div class="mode-btn active" id="modeMargin" onclick="setPricingMode('margin')">📊 Margin Mode<br><small>Price = Cost ÷ (1 − Margin%)</small></div>
+        <div class="mode-btn" id="modeMarkup" onclick="setPricingMode('markup')">✖️ Markup Mode<br><small>Price = Cost × Multiplier</small></div>
+      </div>
+
+      <div class="field-group three-col">
+        <div class="field">
+          <label>Target Profit Margin %</label>
+          <input type="number" id="profitMargin" value="45" step="1" min="0" max="99" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Markup Multiplier</label>
+          <input type="number" id="markupMultiplier" value="1.8" step="0.1" min="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Round Price To</label>
+          <select id="priceRounding" onchange="calc()">
+            <option value="0">No rounding</option>
+            <option value="0.5">Nearest $0.50</option>
+            <option value="1">Nearest $1.00</option>
+            <option value="5">Nearest $5.00</option>
+            <option value="10">Nearest $10.00</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Discount %</label>
+          <input type="number" id="discountPercent" value="0" step="0.5" min="0" max="100" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Sales Tax %</label>
+          <input type="number" id="salesTaxPercent" value="0" step="0.25" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Deposit Required %</label>
+          <input type="number" id="depositPercent" value="50" step="5" min="0" max="100" oninput="calc()">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+
+      <div class="field-group two-col">
+        <div class="field">
+          <label>Rush Fee %</label>
+          <input type="number" id="rushFeePercent" value="25" step="5" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Shipping / Delivery Fee ($)</label>
+          <input type="number" id="shippingFee" value="8.00" step="0.50" min="0" oninput="calc()">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+
+      <div class="field-group two-col">
+        <div class="field">
+          <label>Overhead % (applied to cost) <span class="tip" data-tip="Covers rent, insurance, software, tools. Usually 10–25% of total cost.">?</span></label>
+          <input type="number" id="overheadPercent" value="15" step="1" min="0" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Turnaround Time (days)</label>
+          <input type="number" id="turnaroundDays" value="5" step="1" min="1" oninput="calc()">
+        </div>
+      </div>
+    </div>
+  </div><!-- end tab-pricing -->
+
+  <!-- ===== TAB: QUOTE ===== -->
+  <div id="tab-quote" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span class="num">10</span> Customer Quote Preview</div>
+      <div class="field-group two-col" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Quote Notes (optional)</label>
+          <input type="text" id="quoteNotes" placeholder="Glossy finish, rush requested..." oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Quote Expiry (days)</label>
+          <input type="number" id="quoteExpiryDays" value="14" step="1" min="1" oninput="calc()">
+        </div>
+      </div>
+      <pre class="quote-preview" id="quoteText"></pre>
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="exportQuote()">📋 Copy to Clipboard</button>
+      </div>
+    </div>
+  </div><!-- end tab-quote -->
+
+</div><!-- end main-col -->
+
+<!-- SIDEBAR COLUMN -->
+<div class="sidebar-col">
+  <div id="warningsContainer" class="warnings-container"></div>
+
+  <div class="price-hero">
+    <div class="ph-label">Customer Total</div>
+    <div class="ph-price" id="phPrice">$0.00</div>
+    <div class="ph-sub" id="phSub">— per sticker</div>
+  </div>
+
+  <div class="result-section-title">Cost Breakdown</div>
+  <div id="resultRows"></div>
+
+  <div class="result-section-title" style="margin-top:20px;">Save Preset</div>
+  <div class="preset-save-row">
+    <input type="text" id="presetNameInput" placeholder="Preset name..." style="font-size:12px;">
+    <button class="btn btn-success btn-sm" onclick="savePreset()">Save</button>
+  </div>
+</div>
+
+</div><!-- end app-layout -->
+
+<!-- PRESET MODAL -->
+<div id="presetModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center;">
+  <div style="background:var(--card); border:1px solid var(--border2); border-radius:var(--radius); padding:24px; width:min(500px,90vw); max-height:80vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="card-title" style="margin:0;">📁 Saved Presets</div>
+      <button class="btn btn-secondary btn-sm" onclick="hidePresetModal()">✕ Close</button>
+    </div>
+    <div id="presetList"></div>
+  </div>
+</div>
+
+<script>
+// =============================================================================
+// STICKERPRICE PRO — PRICING ENGINE
+// All cost calculations happen in the calc() function.
+// Adjust the default values in the HTML inputs or in the PRESETS below.
+// =============================================================================
+
+// ===== GLOBAL STATE =====
+let pricingMode = 'margin'; // 'margin' or 'markup'
+let toggles = { rushOrder: false, includeShipping: false };
+
+// ===== FINISH OPTIONS DEFINITION =====
+const FINISH_OPTIONS = [
+  { id: 'no_laminate',    label: 'No Laminate',              addCostSqFt: 0,    addLaborMin: 0 },
+  { id: 'gloss_lam',      label: 'Gloss Laminate',           addCostSqFt: 0.40, addLaborMin: 0 },
+  { id: 'matte_lam',      label: 'Matte Laminate',           addCostSqFt: 0.40, addLaborMin: 0 },
+  { id: 'uv_lam',         label: 'UV/Weather-Resistant Lam', addCostSqFt: 0.65, addLaborMin: 0 },
+  { id: 'scratch_lam',    label: 'Scratch-Resistant Lam',    addCostSqFt: 0.55, addLaborMin: 0 },
+  { id: 'white_ink',      label: 'White Ink Layer',          addCostSqFt: 0.20, addLaborMin: 0.2 },
+  { id: 'full_bleed',     label: 'Full Bleed',               addCostSqFt: 0.05, addLaborMin: 0 },
+  { id: 'rounded_corners',label: 'Rounded Corners',          addCostSqFt: 0,    addLaborMin: 0.1 },
+  { id: 'back_slit',      label: 'Back Slit',                addCostSqFt: 0,    addLaborMin: 0.15 },
+  { id: 'weeding',        label: 'Weeding Required',         addCostSqFt: 0,    addLaborMin: 0.5 },
+  { id: 'transfer_tape',  label: 'Transfer Tape Required',   addCostSqFt: 0,    addLaborMin: 0.3 },
+];
+
+// ===== MATERIAL MULTIPLIERS =====
+const MATERIAL_MULTIPLIERS = {
+  matte_vinyl:       1.0,
+  gloss_vinyl:       1.0,
+  clear_vinyl:       1.2,
+  holographic_vinyl: 1.8,
+  waterproof_vinyl:  1.15,
+  paper_sticker:     0.6,
+  removable_adhesive:1.1,
+  outdoor_premium:   1.3,
+  bopp_label:        1.25,
+};
+
+// ===== CUT TYPE DEFAULTS =====
+const CUT_MULTIPLIERS = {
+  rectangle: { mult: 1.0, text: 'Standard rectangle cuts are the simplest and most cost-effective option.' },
+  circle:    { mult: 1.05, text: 'Circle and oval cuts require precise blade paths. Slightly more cutting time.' },
+  kisscut:   { mult: 1.1, text: 'Kiss-cut cuts through the sticker but not the backing paper, making them easy to peel. Great for giveaways. Moderate extra cost.' },
+  diecut:    { mult: 1.25, text: 'Die-cut cuts through both the sticker AND the backing, following the exact shape. Produces contour-cut stickers. Adds significant labor and tooling time.' },
+  sheet:     { mult: 1.15, text: 'Sticker sheets contain multiple designs on one backing. Extra layout time required.' },
+  transfer:  { mult: 1.35, text: 'Transfer decals require weeding, transfer tape application, and careful handling. Highest labor cost.' },
+};
+
+// ===== DEFAULT PRESETS =====
+const DEFAULT_PRESETS = [
+  {
+    name: 'Budget Paper',
+    materialType: 'paper_sticker', cutType: 'rectangle', materialMultiplier: 0.6, cutMultiplier: 1.0,
+    stickerWidth: 2, stickerHeight: 2, quantity: 250,
+    finishes: ['no_laminate'],
+    materialCostSqFt: 0.60, inkCostSqFt: 0.25,
+  },
+  {
+    name: 'Standard Vinyl',
+    materialType: 'gloss_vinyl', cutType: 'kisscut', materialMultiplier: 1.0, cutMultiplier: 1.1,
+    stickerWidth: 3, stickerHeight: 3, quantity: 100,
+    finishes: ['gloss_lam'],
+    materialCostSqFt: 1.20, inkCostSqFt: 0.35,
+  },
+  {
+    name: 'Premium Waterproof',
+    materialType: 'waterproof_vinyl', cutType: 'diecut', materialMultiplier: 1.15, cutMultiplier: 1.25,
+    stickerWidth: 3, stickerHeight: 4, quantity: 75,
+    finishes: ['uv_lam', 'rounded_corners'],
+    materialCostSqFt: 1.40, inkCostSqFt: 0.40,
+  },
+  {
+    name: 'Holographic Die-Cut',
+    materialType: 'holographic_vinyl', cutType: 'diecut', materialMultiplier: 1.8, cutMultiplier: 1.25,
+    stickerWidth: 2.5, stickerHeight: 2.5, quantity: 50,
+    finishes: ['gloss_lam', 'white_ink'],
+    materialCostSqFt: 2.20, inkCostSqFt: 0.50,
+  },
+  {
+    name: 'Product Label (BOPP)',
+    materialType: 'bopp_label', cutType: 'circle', materialMultiplier: 1.25, cutMultiplier: 1.05,
+    stickerWidth: 2, stickerHeight: 2, quantity: 500,
+    finishes: ['gloss_lam'],
+    materialCostSqFt: 1.50, inkCostSqFt: 0.40,
+  },
+  {
+    name: 'Transfer Decal',
+    materialType: 'outdoor_premium', cutType: 'transfer', materialMultiplier: 1.3, cutMultiplier: 1.35,
+    stickerWidth: 4, stickerHeight: 6, quantity: 50,
+    finishes: ['transfer_tape', 'weeding'],
+    materialCostSqFt: 1.60, inkCostSqFt: 0.45,
+  },
+];
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+  buildFinishGrid();
+  buildPresetRow();
+  calc();
+});
+
+function buildFinishGrid() {
+  const grid = document.getElementById('finishGrid');
+  FINISH_OPTIONS.forEach(opt => {
+    const item = document.createElement('label');
+    item.className = 'check-item';
+    item.id = 'fcheck-' + opt.id;
+    item.innerHTML = `<input type="checkbox" id="finish-${opt.id}" onchange="calc()"><span>${opt.label}</span>`;
+    grid.appendChild(item);
+  });
+  // Default: no laminate checked
+  document.getElementById('finish-no_laminate').checked = true;
+}
+
+function buildPresetRow() {
+  const row = document.getElementById('presetRow');
+  row.innerHTML = '';
+  DEFAULT_PRESETS.forEach((p, i) => {
+    const pill = document.createElement('button');
+    pill.className = 'preset-pill';
+    pill.textContent = p.name;
+    pill.onclick = () => applyPreset(p);
+    row.appendChild(pill);
+  });
+}
+
+// ===== TOGGLE HANDLERS =====
+function toggleField(key) {
+  toggles[key] = !toggles[key];
+  const el = document.getElementById('toggle-' + key);
+  el.className = 'toggle' + (toggles[key] ? ' on' : '');
+  calc();
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== PRICING MODE =====
+function setPricingMode(mode) {
+  pricingMode = mode;
+  document.getElementById('modeMargin').className = 'mode-btn' + (mode === 'margin' ? ' active' : '');
+  document.getElementById('modeMarkup').className = 'mode-btn' + (mode === 'markup' ? ' active' : '');
+  calc();
+}
+
+// ===== MATERIAL CHANGE =====
+function onMaterialChange() {
+  const mat = v('materialType');
+  const mult = MATERIAL_MULTIPLIERS[mat] || 1.0;
+  document.getElementById('materialMultiplier').value = mult.toFixed(2);
+  calc();
+}
+
+// ===== CUT TYPE HELPER TEXT =====
+function updateCutHelperText() {
+  const cut = v('cutType');
+  const info = CUT_MULTIPLIERS[cut];
+  if (info) {
+    document.getElementById('cutHelperText').textContent = info.text;
+    if (document.getElementById('cutMultiplier').value == 1 || !document.getElementById('cutMultiplier')._userEdited) {
+      document.getElementById('cutMultiplier').value = info.mult;
+    }
+  }
+}
+
+// ===== HELPER: get input value =====
+function v(id, fallback = 0) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  if (el.tagName === 'SELECT') return el.value;
+  if (el.type === 'checkbox') return el.checked;
+  const n = parseFloat(el.value);
+  return isNaN(n) ? fallback : n;
+}
+function vs(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+// ===== FORMAT MONEY =====
+function fmt(n) {
+  if (isNaN(n) || n === null) return '$0.00';
+  return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtN(n, dec=2) {
+  return parseFloat(n.toFixed(dec)).toString();
+}
+
+// =============================================================================
+// MAIN CALCULATION ENGINE
+// =============================================================================
+function calc() {
+  updateCutHelperText();
+
+  // ---- Order Inputs ----
+  const W = v('stickerWidth')  || 1;
+  const H = v('stickerHeight') || 1;
+  const qty = Math.max(1, v('quantity'));
+  const designVars = Math.max(1, v('designVariations'));
+
+  // ---- Sheet / Yield ----
+  const sheetW = v('sheetWidth')  || 13;
+  const sheetH = v('sheetHeight') || 19;
+  const gap    = v('stickerGap');
+  const wasteP = v('wastePercent') / 100;
+
+  const perRow   = Math.floor(sheetW / (W + gap));
+  const perCol   = Math.floor(sheetH / (H + gap));
+  const perSheet = Math.max(1, perRow * perCol);
+  const sheetsNeeded = Math.ceil(qty / perSheet);
+  // Add waste buffer to sheets
+  const sheetsWithWaste = sheetsNeeded * (1 + wasteP);
+
+  const sqInPerSticker = W * H;
+  const sqFtRaw        = (sqInPerSticker * qty) / 144;
+  const sqFtWithWaste  = (sheetW * sheetH * sheetsWithWaste) / 144;
+  const utilization    = (perSheet * sqInPerSticker) / (sheetW * sheetH) * 100;
+
+  // Update yield display
+  document.getElementById('ys-perRow').textContent     = perRow;
+  document.getElementById('ys-perCol').textContent     = perCol;
+  document.getElementById('ys-perSheet').textContent   = perSheet;
+  document.getElementById('ys-sheetsNeeded').textContent = sheetsNeeded;
+  document.getElementById('ys-sqFt').textContent       = fmtN(sqFtRaw, 3);
+  document.getElementById('ys-sqFtWaste').textContent  = fmtN(sqFtWithWaste, 3);
+  document.getElementById('ys-sqIn').textContent       = fmtN(sqInPerSticker, 2);
+  document.getElementById('ys-utilization').textContent= fmtN(utilization, 1) + '%';
+
+  // ---- Material Costs ----
+  // Using sqFtWithWaste for material since we're printing full sheets
+  const matMult     = v('materialMultiplier') || 1;
+  const matCost     = v('materialCostSqFt') * sqFtWithWaste * matMult;
+
+  // ---- Ink Cost ----
+  // Ink is based on actual sticker area (not full sheet waste)
+  const inkCost = v('inkCostSqFt') * sqFtRaw;
+
+  // ---- Laminate / Transfer Tape ----
+  // Only apply if relevant finish is checked
+  const hasLam = ['gloss_lam','matte_lam','uv_lam','scratch_lam'].some(f => document.getElementById('finish-'+f)?.checked);
+  const hasTransferTape = document.getElementById('finish-transfer_tape')?.checked;
+
+  let laminateCost = 0;
+  if (hasLam) {
+    laminateCost = v('laminateCostSqFt') * sqFtWithWaste;
+  }
+  // Add extra sq ft cost for each finish option
+  let finishExtraCostSqFt = 0;
+  FINISH_OPTIONS.forEach(opt => {
+    const cb = document.getElementById('finish-' + opt.id);
+    if (cb && cb.checked && opt.addCostSqFt > 0) {
+      finishExtraCostSqFt += opt.addCostSqFt * sqFtWithWaste;
+    }
+  });
+
+  let transferTapeCost = 0;
+  if (hasTransferTape) {
+    transferTapeCost = v('transferTapeCostSqFt') * sqFtWithWaste;
+  }
+
+  // ---- Machine Wear ----
+  const machineWear = v('machineWearSqFt') * sqFtWithWaste;
+
+  // ---- Electricity / Misc ----
+  const electricity = v('electricityPerOrder');
+
+  // ---- Packaging ----
+  const packCost = v('packagingPerOrder') + (v('packagingPerSticker') * qty);
+
+  // ---- Labor ----
+  // Labor is broken into:
+  //   1. Setup time (flat per order)
+  //   2. Print/cut time (per sheet)
+  //   3. Weeding/finishing time (per sticker, if applicable)
+  //   4. Admin/communication (flat per order)
+  const laborRate = v('laborRateHr') / 60; // convert to per-minute rate
+  const setupMin  = v('setupMinutes');
+  const printMin  = v('printMinPerSheet') * sheetsNeeded;
+  // Weeding time applies if weeding or transfer tape is needed
+  const isWeeding = document.getElementById('finish-weeding')?.checked || hasTransferTape;
+  const weedMin   = isWeeding ? (v('weedMinPerSticker') * qty) : 0;
+  // Extra finish labor minutes
+  let finishExtraLaborMin = 0;
+  FINISH_OPTIONS.forEach(opt => {
+    const cb = document.getElementById('finish-' + opt.id);
+    if (cb && cb.checked && opt.addLaborMin > 0) {
+      finishExtraLaborMin += opt.addLaborMin * qty;
+    }
+  });
+  const adminMin  = v('adminMinPerOrder');
+
+  const totalLaborMin  = setupMin + printMin + weedMin + finishExtraLaborMin + adminMin;
+  const laborCost      = totalLaborMin * laborRate;
+
+  // ---- Setup / Artwork Fees ----
+  const artworkFee  = v('artworkSetupFee') * designVars;
+  const filePrepFee = v('filePrepFee') * designVars;
+
+  // ---- Cut Multiplier ----
+  const cutMult = v('cutMultiplier') || 1.0;
+
+  // ---- Apply cut multiplier to production costs (material + ink + machine) ----
+  // The cut multiplier inflates production & labor cost for complex cuts
+  const productionBase = (matCost + inkCost + laminateCost + transferTapeCost + machineWear + finishExtraCostSqFt) * cutMult;
+  const laborCutAdjusted = laborCost * cutMult;
+
+  // ---- Overhead ----
+  const overheadPct = v('overheadPercent') / 100;
+  const subBeforeOverhead = productionBase + laborCutAdjusted + packCost + artworkFee + filePrepFee + electricity;
+  const overheadCost = subBeforeOverhead * overheadPct;
+
+  // ---- Total Raw Cost ----
+  let totalCost = subBeforeOverhead + overheadCost;
+
+  // Apply minimum order fee if total is below it
+  const minOrderFee = v('minimumOrderFee');
+  const belowMinimum = totalCost < minOrderFee;
+  if (belowMinimum) totalCost = Math.max(totalCost, minOrderFee);
+
+  // ---- Rush Fee ----
+  const rushFeeAmt = toggles.rushOrder ? (totalCost * (v('rushFeePercent') / 100)) : 0;
+  totalCost += rushFeeAmt;
+
+  // ---- Shipping ----
+  const shippingAmt = toggles.includeShipping ? v('shippingFee') : 0;
+
+  // ---- PRICING ----
+  // Two modes:
+  //   MARGIN MODE: sellingPrice = totalCost / (1 - targetMargin)
+  //     This ensures the margin percentage is maintained relative to selling price.
+  //   MARKUP MODE: sellingPrice = totalCost * markupMultiplier
+  //     Simpler: multiply cost by a fixed number.
+  let sellingPrice;
+  const marginPct = v('profitMargin') / 100;
+  const markup = v('markupMultiplier');
+
+  if (pricingMode === 'margin') {
+    const safeMarg = Math.min(marginPct, 0.99);
+    sellingPrice = totalCost / (1 - safeMarg);
+  } else {
+    sellingPrice = totalCost * markup;
+  }
+
+  // ---- Discount ----
+  const discountAmt = sellingPrice * (v('discountPercent') / 100);
+  sellingPrice -= discountAmt;
+
+  // ---- Rounding ----
+  const roundTo = v('priceRounding');
+  if (roundTo > 0) {
+    sellingPrice = Math.ceil(sellingPrice / roundTo) * roundTo;
+  }
+
+  // ---- Add shipping to customer total (after margin/markup) ----
+  const customerSubtotal = sellingPrice;
+  const taxAmt = customerSubtotal * (v('salesTaxPercent') / 100);
+  const customerTotal = customerSubtotal + shippingAmt + taxAmt;
+
+  // ---- Profit Calculations ----
+  const profitDollars = customerSubtotal - totalCost;
+  const actualMargin  = customerSubtotal > 0 ? (profitDollars / customerSubtotal) * 100 : 0;
+
+  // ---- Deposit ----
+  const depositPct = v('depositPercent') / 100;
+  const depositDue = customerTotal * depositPct;
+  const balanceDue = customerTotal - depositDue;
+
+  // ---- Per-Sticker Price ----
+  const pricePerSticker = qty > 0 ? customerTotal / qty : 0;
+
+  // ---- Update UI ----
+  document.getElementById('phPrice').textContent = fmt(customerTotal);
+  document.getElementById('phSub').textContent   = fmt(pricePerSticker) + ' per sticker';
+
+  // Result rows
+  const rows = [
+    { label: 'Material Cost',        value: fmt(matCost),         section: true },
+    { label: 'Ink Cost',             value: fmt(inkCost) },
+    { label: 'Laminate Cost',        value: fmt(laminateCost) },
+    { label: 'Transfer Tape',        value: fmt(transferTapeCost) },
+    { label: 'Finish Extras',        value: fmt(finishExtraCostSqFt) },
+    { label: 'Machine Wear',         value: fmt(machineWear) },
+    { label: 'Electricity/Misc',     value: fmt(electricity) },
+    { label: 'Packaging',            value: fmt(packCost) },
+    { label: 'Labor ('+fmtN(totalLaborMin,1)+' min)', value: fmt(laborCutAdjusted) },
+    { label: 'Artwork/File Prep',    value: fmt(artworkFee + filePrepFee) },
+    { label: 'Overhead ('+v('overheadPercent')+'%)', value: fmt(overheadCost) },
+    { label: 'Rush Fee',             value: fmt(rushFeeAmt), hide: !toggles.rushOrder },
+    { label: '── Total Cost',        value: fmt(totalCost),       bold: true },
+    { label: 'Discount',             value: '-'+fmt(discountAmt), hide: v('discountPercent') === 0 },
+    { label: 'Subtotal (before tax)',value: fmt(customerSubtotal) },
+    { label: 'Shipping',             value: fmt(shippingAmt), hide: !toggles.includeShipping },
+    { label: 'Sales Tax ('+v('salesTaxPercent')+'%)', value: fmt(taxAmt), hide: v('salesTaxPercent') === 0 },
+    { label: 'Customer Total',       value: fmt(customerTotal),   total: true },
+    { label: 'Profit',               value: fmt(profitDollars),   highlight: true },
+    { label: 'Actual Margin',        value: fmtN(actualMargin,1)+'%', highlight: actualMargin > 30, warn: actualMargin <= 30 },
+    { label: 'Deposit Due ('+v('depositPercent')+'%)', value: fmt(depositDue) },
+    { label: 'Balance Remaining',    value: fmt(balanceDue) },
+  ];
+
+  const resultDiv = document.getElementById('resultRows');
+  resultDiv.innerHTML = '';
+  rows.forEach(r => {
+    if (r.hide) return;
+    const row = document.createElement('div');
+    row.className = 'result-row' + (r.total ? ' total' : '') + (r.bold ? ' bold' : '') + (r.highlight ? ' highlight' : '') + (r.warn ? ' warn' : '');
+    row.innerHTML = `<span class="r-label">${r.label}</span><span class="r-value">${r.value}</span>`;
+    resultDiv.appendChild(row);
+  });
+
+  // Cost table
+  updateCostTable(matCost, inkCost, laminateCost, transferTapeCost, finishExtraCostSqFt, machineWear, electricity, packCost, laborCutAdjusted, artworkFee + filePrepFee, overheadCost, rushFeeAmt, totalCost);
+
+  // Warnings
+  generateWarnings({
+    totalCost, customerTotal, qty, profitDollars, actualMargin,
+    minOrderFee, belowMinimum, W, H, sheetW, sheetH, perSheet,
+    materialType: vs('materialType'), cutType: vs('cutType'),
+    hasLam, isWeeding
+  });
+
+  // Quote
+  generateQuote({ W, H, qty, designVars, customerTotal, pricePerSticker, taxAmt, shippingAmt, depositDue, balanceDue, discountAmt });
+}
+
+// ===== COST TABLE =====
+function updateCostTable(mat, ink, lam, tape, finishExtra, machine, elec, pack, labor, setup, overhead, rush, total) {
+  const tbody = document.querySelector('#costTable tbody');
+  const rows = [
+    ['Material',      mat],
+    ['Ink',           ink],
+    ['Laminate',      lam],
+    ['Transfer Tape', tape],
+    ['Finish Extras', finishExtra],
+    ['Machine Wear',  machine],
+    ['Electricity',   elec],
+    ['Packaging',     pack],
+    ['Labor',         labor],
+    ['Setup/Artwork', setup],
+    ['Overhead',      overhead],
+    ['Rush Fee',      rush],
+  ];
+  tbody.innerHTML = rows.map(([l,v]) => v > 0 ? `<tr><td>${l}</td><td>${fmt(v)}</td></tr>` : '').join('') +
+    `<tr class="subtotal"><td>Total Cost</td><td>${fmt(total)}</td></tr>`;
+}
+
+// ===== WARNINGS =====
+function generateWarnings({ totalCost, customerTotal, qty, profitDollars, actualMargin, minOrderFee, belowMinimum, W, H, sheetW, sheetH, perSheet, materialType, cutType, hasLam, isWeeding }) {
+  const warnings = [];
+
+  if (belowMinimum) {
+    warnings.push({ type: 'warn', icon: '⚠️', text: `Total cost is below your minimum order fee of ${fmt(minOrderFee)}. Price has been adjusted up.` });
+  }
+  if (actualMargin < 20 && profitDollars > 0) {
+    warnings.push({ type: 'danger', icon: '🚨', text: `Profit margin is only ${actualMargin.toFixed(1)}%. Consider raising your price or reducing costs.` });
+  } else if (actualMargin < 30) {
+    warnings.push({ type: 'warn', icon: '⚠️', text: `Margin is ${actualMargin.toFixed(1)}% — below your target. Review cost inputs.` });
+  }
+  if (W > sheetW || H > sheetH) {
+    warnings.push({ type: 'danger', icon: '📐', text: `Sticker (${W}"×${H}") is LARGER than your sheet (${sheetW}"×${sheetH}"). Check dimensions!` });
+  }
+  if (perSheet <= 1 && qty > 10) {
+    warnings.push({ type: 'warn', icon: '📄', text: `Only 1 sticker fits per sheet. Setup costs make unit price very high. Reduce size or use larger media.` });
+  }
+  if (qty < 25) {
+    warnings.push({ type: 'warn', icon: '🔢', text: `Low quantity (${qty} stickers). Setup & fixed costs dominate. Unit price will be high — consider a minimum quantity.` });
+  }
+  if (cutType === 'diecut' || cutType === 'transfer') {
+    warnings.push({ type: 'info', icon: 'ℹ️', text: 'Die-cut / Transfer decals add significant cutting and weeding labor. Verify labor minutes are correct.' });
+  }
+  if (isWeeding) {
+    warnings.push({ type: 'info', icon: '✂️', text: 'Weeding required — ensure weeding labor minutes per sticker are factored in correctly.' });
+  }
+  if ((materialType === 'outdoor_premium' || materialType === 'waterproof_vinyl') && !hasLam) {
+    warnings.push({ type: 'warn', icon: '🌧️', text: 'Outdoor/waterproof stickers should ideally have UV or weather-resistant laminate for best durability.' });
+  }
+  if ((materialType === 'clear_vinyl' || materialType === 'holographic_vinyl') && !document.getElementById('finish-white_ink')?.checked) {
+    warnings.push({ type: 'info', icon: '🎨', text: 'Clear or holographic vinyl often needs a white ink base layer for colors to print vividly.' });
+  }
+
+  const container = document.getElementById('warningsContainer');
+  container.innerHTML = warnings.map(w =>
+    `<div class="warning-item ${w.type}"><span class="wi-icon">${w.icon}</span><span>${w.text}</span></div>`
+  ).join('');
+}
+
+// ===== QUOTE GENERATOR =====
+function generateQuote({ W, H, qty, designVars, customerTotal, pricePerSticker, taxAmt, shippingAmt, depositDue, balanceDue, discountAmt }) {
+  const customer = vs('customerName') || 'Valued Customer';
+  const project  = vs('projectName')  || 'Custom Sticker Order';
+  const dateStr  = vs('orderDate')    || new Date().toLocaleDateString();
+  const mat      = document.getElementById('materialType').options[document.getElementById('materialType').selectedIndex].text;
+  const cut      = document.getElementById('cutType').options[document.getElementById('cutType').selectedIndex].text;
+  const finishes = FINISH_OPTIONS.filter(o => document.getElementById('finish-'+o.id)?.checked).map(o => o.label).join(', ') || 'None';
+  const notes    = vs('quoteNotes');
+  const turnAround = v('turnaroundDays');
+  const expiryDays = v('quoteExpiryDays');
+  const expDate = new Date(); expDate.setDate(expDate.getDate() + expiryDays);
+
+  const divider = '─'.repeat(50);
+
+  const quote = `${divider}
+CUSTOM STICKER QUOTE
+${divider}
+Customer:  ${customer}
+Project:   ${project}
+Date:      ${dateStr}
+Quote Expires: ${expDate.toLocaleDateString()}
+${divider}
+ORDER DESCRIPTION
+${divider}
+  Size:      ${W}" × ${H}"
+  Quantity:  ${qty} sticker${qty !== 1 ? 's' : ''}${designVars > 1 ? ` (${designVars} design variations)` : ''}
+  Material:  ${mat}
+  Cut Type:  ${cut}
+  Finish:    ${finishes}
+${notes ? '  Notes:     ' + notes : ''}
+${toggles.rushOrder ? '  ★ RUSH ORDER' : ''}
+${divider}
+PRICING
+${divider}
+  Unit Price:     ${fmt(pricePerSticker)} per sticker
+  Subtotal:       ${fmt(customerTotal - taxAmt - shippingAmt)}
+${discountAmt > 0 ? '  Discount:      -' + fmt(discountAmt) : ''}
+${shippingAmt > 0 ? '  Shipping:       ' + fmt(shippingAmt) : ''}
+${taxAmt > 0 ? '  Sales Tax:      ' + fmt(taxAmt) : ''}
+  ──────────────────────────────
+  TOTAL:          ${fmt(customerTotal)}
+  Deposit Due:    ${fmt(depositDue)}
+  Balance Remaining: ${fmt(balanceDue)}
+${divider}
+TURNAROUND
+${divider}
+  Estimated: ${turnAround} business day${turnAround !== 1 ? 's' : ''} after artwork approval
+  (Rush orders: 1–2 business days)
+${divider}
+TERMS & CONDITIONS
+${divider}
+  • Final pricing may change if artwork requires additional
+    cleanup, complex cut paths, or special materials.
+  • A ${v('depositPercent')}% deposit is required to begin production.
+  • Full payment due upon delivery or pickup.
+  • We are not responsible for color variations between
+    screen and print.
+  • Approved proofs must be signed off before printing.
+${divider}
+Thank you for your business!
+${divider}`;
+
+  document.getElementById('quoteText').textContent = quote;
+}
+
+// ===== EXPORT QUOTE =====
+function exportQuote() {
+  const text = document.getElementById('quoteText').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  } else {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('Quote copied to clipboard!');
+  }
+}
+
+// ===== RESET =====
+function resetAll() {
+  if (!confirm('Reset all fields to defaults?')) return;
+  // Reset checkboxes
+  FINISH_OPTIONS.forEach(o => {
+    const el = document.getElementById('finish-' + o.id);
+    if (el) el.checked = (o.id === 'no_laminate');
+  });
+  // Reset toggles
+  toggles = { rushOrder: false, includeShipping: false };
+  document.getElementById('toggle-rushOrder').className = 'toggle';
+  document.getElementById('toggle-includeShipping').className = 'toggle';
+  // Reset selects & numbers to their original defaults via reload-like approach
+  document.getElementById('customerName').value = '';
+  document.getElementById('projectName').value = '';
+  document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('stickerWidth').value = 3;
+  document.getElementById('stickerHeight').value = 3;
+  document.getElementById('quantity').value = 100;
+  document.getElementById('designVariations').value = 1;
+  document.getElementById('cutType').value = 'rectangle';
+  document.getElementById('cutMultiplier').value = 1.0;
+  document.getElementById('materialType').value = 'matte_vinyl';
+  document.getElementById('materialMultiplier').value = 1.0;
+  document.getElementById('profitMargin').value = 45;
+  document.getElementById('markupMultiplier').value = 1.8;
+  document.getElementById('discountPercent').value = 0;
+  document.getElementById('salesTaxPercent').value = 0;
+  document.getElementById('depositPercent').value = 50;
+  document.getElementById('rushFeePercent').value = 25;
+  document.getElementById('shippingFee').value = 8.00;
+  document.getElementById('overheadPercent').value = 15;
+  document.getElementById('turnaroundDays').value = 5;
+  calc();
+}
+
+// ===== PRESETS =====
+function applyPreset(p) {
+  if (p.materialType) document.getElementById('materialType').value = p.materialType;
+  if (p.cutType)       document.getElementById('cutType').value = p.cutType;
+  if (p.materialMultiplier !== undefined) document.getElementById('materialMultiplier').value = p.materialMultiplier;
+  if (p.cutMultiplier !== undefined) document.getElementById('cutMultiplier').value = p.cutMultiplier;
+  if (p.stickerWidth !== undefined) document.getElementById('stickerWidth').value = p.stickerWidth;
+  if (p.stickerHeight !== undefined) document.getElementById('stickerHeight').value = p.stickerHeight;
+  if (p.quantity !== undefined) document.getElementById('quantity').value = p.quantity;
+  if (p.materialCostSqFt !== undefined) document.getElementById('materialCostSqFt').value = p.materialCostSqFt;
+  if (p.inkCostSqFt !== undefined) document.getElementById('inkCostSqFt').value = p.inkCostSqFt;
+
+  // Apply finishes
+  if (p.finishes) {
+    FINISH_OPTIONS.forEach(o => {
+      const el = document.getElementById('finish-' + o.id);
+      if (el) el.checked = p.finishes.includes(o.id);
+    });
+  }
+
+  // Update check-item visual states
+  document.querySelectorAll('.check-item').forEach(item => {
+    const cb = item.querySelector('input[type="checkbox"]');
+    if (cb) item.classList.toggle('checked', cb.checked);
+  });
+
+  calc();
+}
+
+function savePreset() {
+  const name = document.getElementById('presetNameInput').value.trim();
+  if (!name) { alert('Enter a preset name first.'); return; }
+
+  const presets = JSON.parse(localStorage.getItem('stickerPresets') || '[]');
+  const finishes = FINISH_OPTIONS.filter(o => document.getElementById('finish-'+o.id)?.checked).map(o => o.id);
+
+  const preset = {
+    name,
+    materialType: vs('materialType'),
+    cutType: vs('cutType'),
+    materialMultiplier: v('materialMultiplier'),
+    cutMultiplier: v('cutMultiplier'),
+    stickerWidth: v('stickerWidth'),
+    stickerHeight: v('stickerHeight'),
+    quantity: v('quantity'),
+    materialCostSqFt: v('materialCostSqFt'),
+    inkCostSqFt: v('inkCostSqFt'),
+    finishes,
+  };
+  presets.push(preset);
+  localStorage.setItem('stickerPresets', JSON.stringify(presets));
+  document.getElementById('presetNameInput').value = '';
+  // Flash feedback
+  const btn = event.target;
+  btn.textContent = '✅ Saved!';
+  setTimeout(() => btn.textContent = 'Save', 1500);
+}
+
+function showPresetModal() {
+  const presets = JSON.parse(localStorage.getItem('stickerPresets') || '[]');
+  const list = document.getElementById('presetList');
+  if (presets.length === 0) {
+    list.innerHTML = '<p style="color:var(--text2); font-size:13px;">No saved presets yet. Fill out the calculator and click "Save" in the sidebar.</p>';
+  } else {
+    list.innerHTML = presets.map((p, i) =>
+      `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px;">
+        <div>
+          <div style="font-weight:600; font-size:13px;">${p.name}</div>
+          <div style="font-size:11px; color:var(--text2);">${p.stickerWidth}"×${p.stickerHeight}" · qty ${p.quantity} · ${p.materialType?.replace(/_/g,' ')}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-success btn-sm" onclick="loadPreset(${i}); hidePresetModal()">Load</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePreset(${i})">✕</button>
+        </div>
+      </div>`
+    ).join('');
+  }
+  document.getElementById('presetModal').style.display = 'flex';
+}
+
+function loadPreset(i) {
+  const presets = JSON.parse(localStorage.getItem('stickerPresets') || '[]');
+  if (presets[i]) applyPreset(presets[i]);
+}
+
+function deletePreset(i) {
+  const presets = JSON.parse(localStorage.getItem('stickerPresets') || '[]');
+  presets.splice(i, 1);
+  localStorage.setItem('stickerPresets', JSON.stringify(presets));
+  showPresetModal();
+}
+
+function hidePresetModal() {
+  document.getElementById('presetModal').style.display = 'none';
+}
+
+// Click outside to close modal
+document.getElementById('presetModal').addEventListener('click', function(e) {
+  if (e.target === this) hidePresetModal();
+});
+
+// =============================================================================
+// AMAZON / PACK PURCHASE CALCULATOR
+// Converts "N sheets at $X, each W×H inches" → cost per sq ft
+// =============================================================================
+
+// Config map: type → { count, price, w, h, resultId, targetField }
+const PACK_CONFIG = {
+  mat:  { count: 'packSheetCount',    price: 'packPrice',         w: 'packSheetW',     h: 'packSheetH',     resultId: 'packMatResult',  targetField: 'materialCostSqFt' },
+  lam:  { count: 'lamPackSheetCount', price: 'lamPackPrice',      w: 'lamPackSheetW',  h: 'lamPackSheetH',  resultId: 'packLamResult',  targetField: 'laminateCostSqFt' },
+  tape: { count: 'tapePackSheetCount',price: 'tapePackPrice',     w: 'tapePackSheetW', h: 'tapePackSheetH', resultId: 'packTapeResult', targetField: 'transferTapeCostSqFt' },
+};
+
+function calcPackCost(type) {
+  if (type === 'ink') {
+    // Ink is cartridge price ÷ yield in sq ft
+    const price  = v('inkCartridgePrice') || 0;
+    const yield_ = v('inkYieldSqFt') || 1;
+    const costPerSqFt = price / yield_;
+    const totalSqIn   = yield_ * 144;
+
+    const el = document.getElementById('packInkResult');
+    if (price <= 0) { el.textContent = '—'; return; }
+    el.innerHTML =
+      `<span style="color:var(--text)">Cost / sq ft: <strong style="color:var(--warn)">${fmt(costPerSqFt)}</strong></span><br>` +
+      `<span>Yield: ${yield_.toFixed(0)} sq ft = ${(yield_ * 144).toFixed(0)} sq in</span><br>` +
+      `<span style="font-size:10px; color:var(--text2)">Click Apply to push this into Ink Cost / sq ft ↓</span>`;
+    return;
+  }
+
+  const cfg = PACK_CONFIG[type];
+  if (!cfg) return;
+
+  const count = v(cfg.count) || 1;
+  const price = v(cfg.price) || 0;
+  const w     = v(cfg.w)     || 1;
+  const h     = v(cfg.h)     || 1;
+
+  // Each sheet sq ft
+  const sqFtPerSheet  = (w * h) / 144;
+  const totalSqFt     = sqFtPerSheet * count;
+  const costPerSqFt   = price > 0 ? price / totalSqFt : 0;
+  const costPerSheet  = price > 0 ? price / count : 0;
+
+  const el = document.getElementById(cfg.resultId);
+  if (price <= 0) { el.textContent = '—'; return; }
+
+  el.innerHTML =
+    `<span style="color:var(--text)">Cost / sq ft: <strong style="color:var(--accent)">${fmt(costPerSqFt)}</strong></span><br>` +
+    `<span>Cost / sheet: ${fmt(costPerSheet)} &nbsp;·&nbsp; Total area: ${totalSqFt.toFixed(2)} sq ft</span><br>` +
+    `<span>Pack: ${count} sheets × ${w}"×${h}" = ${(sqFtPerSheet).toFixed(3)} sq ft each</span><br>` +
+    `<span style="font-size:10px; color:var(--text2)">Click Apply to push this into the cost field ↓</span>`;
+}
+
+function applyPackCost(type) {
+  let costPerSqFt;
+  let targetId;
+
+  if (type === 'ink') {
+    const price  = v('inkCartridgePrice') || 0;
+    const yield_ = v('inkYieldSqFt') || 1;
+    if (price <= 0) return;
+    costPerSqFt = price / yield_;
+    targetId = 'inkCostSqFt';
+  } else {
+    const cfg = PACK_CONFIG[type];
+    if (!cfg) return;
+    const count = v(cfg.count) || 1;
+    const price = v(cfg.price) || 0;
+    const w     = v(cfg.w)     || 1;
+    const h     = v(cfg.h)     || 1;
+    if (price <= 0) return;
+    const totalSqFt = (w * h / 144) * count;
+    costPerSqFt = price / totalSqFt;
+    targetId = cfg.targetField;
+  }
+
+  // Push value into the cost field and flash it
+  const field = document.getElementById(targetId);
+  if (!field) return;
+  field.value = costPerSqFt.toFixed(4);
+  field.style.transition = 'box-shadow 0.1s';
+  field.style.boxShadow = '0 0 0 3px rgba(245,230,66,0.5)';
+  setTimeout(() => { field.style.boxShadow = ''; }, 800);
+
+  // Also sync the sheet size inputs to the main sheet size fields if mat type
+  if (type === 'mat') {
+    const packW = v('packSheetW');
+    const packH = v('packSheetH');
+    if (packW > 0 && packH > 0) {
+      document.getElementById('sheetWidth').value  = packW;
+      document.getElementById('sheetHeight').value = packH;
+    }
+  }
+
+  calc();
+
+  // Button feedback
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✅ Applied!';
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+
+// Run pack calcs on page load to populate result boxes with defaults
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    ['mat','lam','tape','ink'].forEach(calcPackCost);
+  }, 50);
+});
+
+// Update check-item visual state on click
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'checkbox') {
+    const item = e.target.closest('.check-item');
+    if (item) item.classList.toggle('checked', e.target.checked);
+  }
+});
+</script>
+</body>
+</html>
